@@ -1,32 +1,54 @@
-// app.js (Versi BEFORE - sengaja dibuat bermasalah untuk direfactor)
 
-// Fungsi 1: nama buruk, tanpa JSDoc, struktur bertele-tele
-function p(a, b) {
-  if (a > 0) {
-    return a * b;
-  } else {
+// app.js (Versi AFTER - sudah di-refactor sesuai standarisasi coding)
+
+const MIN_DISCOUNT_AMOUNT = 100000;
+const DISCOUNT_RATE = 0.1;
+
+/**
+ * Menghitung total harga berdasarkan jumlah item dan harga satuan.
+ * @param {number} quantity - Jumlah item (> 0)
+ * @param {number} unitPrice - Harga satuan item
+ * @returns {number} Total harga, atau 0 jika quantity tidak valid
+ */
+function calculateTotalPrice(quantity, unitPrice) {
+  if (quantity <= 0) {
     return 0;
   }
+  return quantity * unitPrice;
 }
 
-// Fungsi 2: hardcoded credential, nama variabel 1 huruf, tanpa validasi
-function login(u, pw) {
-  const SECRET = "admin123";
-  if (u == "admin" && pw == SECRET) {
-    return true;
-  } else {
+/**
+ * Memvalidasi kredensial login pengguna.
+ * @param {string} username - Nama pengguna
+ * @param {string} password - Kata sandi pengguna
+ * @returns {boolean} True jika kredensial valid, false jika tidak
+ */
+function authenticateUser(username, password) {
+  if (!username || !password) {
     return false;
   }
-}
-
-// Fungsi 3: duplikasi logika, magic number, tanpa dokumentasi
-function d(x) {
-  if (x > 100000) {
-    var r = x * 0.1;
-    return x - r;
-  } else {
-    return x;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminPassword) {
+    return false;
   }
+  return username === "admin" && password === adminPassword;
 }
 
-module.exports = { p, login, d };
+/**
+ * Menerapkan diskon jika total belanja melebihi batas minimum.
+ * @param {number} amount - Total harga sebelum diskon
+ * @returns {number} Total harga setelah diskon (jika memenuhi syarat)
+ */
+function applyDiscount(amount) {
+  if (amount > MIN_DISCOUNT_AMOUNT) {
+    const discountAmount = amount * DISCOUNT_RATE;
+    return amount - discountAmount;
+  }
+  return amount;
+}
+
+module.exports = {
+  calculateTotalPrice,
+  authenticateUser,
+  applyDiscount,
+};
